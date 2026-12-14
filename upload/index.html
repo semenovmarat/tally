@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tally · Fiş gönder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F7A68">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" href="../icon.png">
+<style>
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; }
+body { background: #F4F7F5; color: #1F2421; font: 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; }
+body.green { background: #2F7A68; color: #fff; }
+.hidden { display: none !important; }
+button, input, select { font: inherit; }
+a { color: inherit; }
+
+/* Top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+       padding-top: max(12px, env(safe-area-inset-top)); background: #2F7A68; color: #fff; }
+body.green .top { background: transparent; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; min-width: 0; }
+.brand img { width: 34px; height: 34px; border-radius: 8px; }
+.brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+select.lang { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 10px; padding: 6px 8px; font-size: 16px; }
+select.lang option { color: #1F2421; }
+.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 16px; }
+
+main { width: 100%; max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
+
+/* Sign in (green, like the invite page) */
+.signin { text-align: center; padding-top: 12px; }
+.signin img.logo { width: 88px; height: 88px; border-radius: 20px; }
+.signin h1 { font-size: 26px; margin: 16px 0 22px; }
+.field { display: block; text-align: start; margin-bottom: 14px; }
+.field span { display: block; font-size: 16px; margin-bottom: 6px; font-weight: 600; }
+.field input { width: 100%; padding: 15px 14px; font-size: 19px; border-radius: 14px; border: 2px solid #CCD8D3; background: #fff; color: #1F2421; }
+.field input:focus { outline: none; border-color: #2F7A68; }
+body.green .field input { border-color: transparent; }
+body.green .field input:focus { border-color: #9FD3C3; }
+.btn { display: block; width: 100%; padding: 17px; border: 0; border-radius: 16px; font-weight: 700; font-size: 19px; cursor: pointer; text-align: center; }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn.white { background: #fff; color: #1F4F43; }
+.btn.green { background: #2F7A68; color: #fff; }
+.btn.outline { background: #fff; color: #2F7A68; border: 2px solid #2F7A68; }
+.msg { margin: 16px 0 0; font-size: 17px; min-height: 1px; }
+body.green .msg { color: #fff; }
+.msg.error { color: #B3261E; }
+body.green .msg.error { color: #FFE1DC; font-weight: 600; }
+.signin .link { display: inline-block; margin-top: 20px; color: #D6ECE4; font-size: 17px; }
+
+/* Main */
+.big { padding: 26px 16px; font-size: 24px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.big svg { width: 32px; height: 32px; flex-shrink: 0; }
+.gap { height: 12px; }
+.notice { background: #fff; border-radius: 16px; padding: 22px 18px; text-align: center; font-size: 19px; }
+.notice .btn { margin-top: 18px; }
+
+.card { position: relative; background: #fff; border-radius: 18px; padding: 16px; margin-top: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
+.card img.preview { display: block; width: 100%; max-height: 260px; object-fit: contain; background: #EEF2F0; border-radius: 12px; margin-bottom: 14px; }
+.card .row2 { display: flex; gap: 10px; }
+.card .row2 .field { flex: 1; min-width: 0; }
+.card .actions { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.card .actions .btn { flex: 1; }
+.card .actions .link { color: #4A504C; padding: 10px 4px; }
+.card .err { color: #B3261E; font-size: 17px; margin: 0 0 12px; }
+.done { position: absolute; inset: 0; background: #2F7A68; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 26px; font-weight: 700; }
+.done .check { width: 96px; height: 96px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.done .check svg { width: 56px; height: 56px; }
+
+h2 { font-size: 21px; margin: 34px 0 10px; }
+ul.list { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+ul.list li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid #E6ECE9; }
+ul.list li:first-child { border-top: 0; }
+.thumb { width: 48px; height: 48px; border-radius: 10px; background: #EEF2F0; object-fit: cover; flex-shrink: 0; }
+.li-main { flex: 1; min-width: 0; }
+.li-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-sub { font-size: 16px; color: #5A615D; }
+.pill { font-size: 15px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.st-submitted { background: #E6ECE9; color: #2E3A35; }
+.st-inReview { background: #DCE8FA; color: #1D4F91; }
+.st-needsInfo { background: #FCE8C8; color: #7A4A00; }
+.st-booked { background: #D5EFE4; color: #1F6B4F; }
+.empty { padding: 18px; color: #5A615D; text-align: center; }
+.spin.dark { border-color: rgba(47,122,104,.25); border-top-color: #2F7A68; }
+.busy { text-align: center; margin: 18px 0 0; }
+.spin { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -3px; margin-inline-end: 8px; }
+@keyframes s { to { transform: rotate(360deg); } }
+input[type=file] { display: none; }
+</style>
+</head>
+<body class="green">
+<header class="top">
+  <div class="brand"><img src="../icon.png" alt="" id="brandIcon" class="hidden"><span id="brandName" dir="auto"></span></div>
+  <div class="top-right">
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="tr">Türkçe</option>
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+      <option value="ku">Kurdî</option>
+    </select>
+    <button class="link hidden" id="signOut" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <!-- Loading -->
+  <section id="vLoading" class="signin"><img class="logo" src="../icon.png" alt=""></section>
+
+  <!-- Sign in -->
+  <section id="vSignIn" class="signin hidden">
+    <img class="logo" src="../icon.png" alt="">
+    <h1 data-t="signIn"></h1>
+    <form id="signInForm" novalidate>
+      <label class="field"><span data-t="email"></span>
+        <input id="email" type="email" name="username" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
+      <label class="field"><span data-t="password"></span>
+        <input id="password" type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn white" id="signInBtn" type="submit" data-t="signIn"></button>
+    </form>
+    <p class="msg" id="signInMsg" role="status"></p>
+    <button class="link" id="forgot" type="button" data-t="forgot"></button>
+  </section>
+
+  <!-- New password (after a reset link that comes back to this page) -->
+  <section id="vNewPassword" class="signin hidden">
+    <img class="logo" src="../icon.png" alt="">
+    <h1 data-t="newPassword"></h1>
+    <form id="newPasswordForm" novalidate>
+      <input type="email" name="username" autocomplete="username" id="npEmail" class="hidden" readonly>
+      <label class="field"><span data-t="password"></span>
+        <input id="newPassword" type="password" autocomplete="new-password" required></label>
+      <button class="btn white" id="newPasswordBtn" type="submit" data-t="save"></button>
+    </form>
+    <p class="msg" id="newPasswordMsg" role="status"></p>
+  </section>
+
+  <!-- Staff / not set up -->
+  <section id="vNotice" class="hidden">
+    <div class="notice"><p id="noticeText" style="margin:0"></p>
+      <button class="btn outline" id="noticeSignOut" type="button" data-t="signOut"></button></div>
+  </section>
+
+  <!-- Upload -->
+  <section id="vMain" class="hidden">
+    <label class="btn green big" for="camInput">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <span data-t="scan"></span></label>
+    <input id="camInput" type="file" accept="image/*" capture="environment" multiple>
+    <div class="gap"></div>
+    <label class="btn outline" for="galInput" data-t="gallery"></label>
+    <input id="galInput" type="file" accept="image/*" multiple>
+    <p class="busy hidden" id="busy"><span class="spin dark"></span></p>
+    <p class="msg error" id="mainMsg" role="alert"></p>
+
+    <div id="drafts"></div>
+
+    <h2 data-t="recent"></h2>
+    <ul class="list" id="list"></ul>
+  </section>
+</main>
+
+<template id="draftTpl">
+  <div class="card">
+    <img class="preview" alt="">
+    <p class="err hidden" role="alert"></p>
+    <label class="field"><span data-t="amount"></span>
+      <input class="f-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" enterkeyhint="next"></label>
+    <label class="field"><span data-t="date"></span>
+      <input class="f-date" type="date" required></label>
+    <label class="field"><span data-t="shop"></span>
+      <input class="f-shop" type="text" dir="auto" autocomplete="off" maxlength="200" enterkeyhint="next"></label>
+    <label class="field"><span data-t="note"></span>
+      <input class="f-note" type="text" dir="auto" autocomplete="off" maxlength="1000" enterkeyhint="done"></label>
+    <div class="actions">
+      <button class="btn green f-send" type="button" data-t="send"></button>
+      <button class="link f-remove" type="button" data-t="remove"></button>
+    </div>
+  </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script>
+"use strict";
+
+// Same project and publishable (public) key as the iOS app (Tally/Cloud/CloudConfig.swift).
+// Row Level Security in Backend/schema.sql decides what a signed-in person may read or write.
+const SUPABASE_URL = "https://drlfiwbumjxdyrappybh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_H6oQIPjDYJeVOziz9NOBIQ_ivw0aEa1";
+const BUCKET = "receipts";
+
+// ───────────── Text ─────────────
+const T = {
+  tr: { title: "Fiş gönder", signIn: "Giriş yap", email: "E-posta", password: "Şifre", forgot: "Şifremi unuttum",
+        enterEmail: "Önce e-postanızı yazın.", checkInbox: "E-postanızı kontrol edin.",
+        badLogin: "E-posta ve şifre eşleşmiyor.", confirmEmail: "E-postanızdaki bağlantıya dokunup hesabınızı onaylayın.",
+        offline: "İnternet bağlantısı yok. Tekrar deneyin.", error: "Bir sorun oldu. Tekrar deneyin.",
+        staff: "Bu sayfa müşteriler içindir. Lütfen Tally uygulamasını kullanın.",
+        noCompany: "Hesabınız bir şirkete bağlı değil. Mali müşavirinizle görüşün.",
+        scan: "Fiş tara", gallery: "Galeriden seç", amount: "Tutar", date: "Tarih", shop: "İşletme (isteğe bağlı)",
+        note: "Not (isteğe bağlı)", send: "Gönder", sending: "Gönderiliyor…", sent: "Gönderildi", remove: "Çıkar",
+        recent: "Son fişler", none: "Henüz fiş yok", untitled: "Adsız fiş", signOut: "Çıkış yap",
+        badPhoto: "Bu fotoğraf açılamadı.", badAmount: "Tutarı kontrol edin.", badDate: "Tarihi kontrol edin.",
+        newPassword: "Yeni şifre", save: "Kaydet", passwordSaved: "Şifreniz değişti.",
+        st: { submitted: "Gönderildi", inReview: "İnceleniyor", needsInfo: "Bilgi gerekli", booked: "İşlendi" } },
+  en: { title: "Send receipts", signIn: "Sign in", email: "Email", password: "Password", forgot: "Forgot password?",
+        enterEmail: "Type your email first.", checkInbox: "Check your inbox.",
+        badLogin: "That email and password don't match.", confirmEmail: "Tap the link in your email to confirm your account.",
+        offline: "No connection. Try again.", error: "Something went wrong. Try again.",
+        staff: "This page is for clients. Please use the Tally app.",
+        noCompany: "Your account isn't linked to a company. Contact your accountant.",
+        scan: "Scan receipt", gallery: "Choose from gallery", amount: "Amount", date: "Date", shop: "Shop (optional)",
+        note: "Note (optional)", send: "Send", sending: "Sending…", sent: "Sent", remove: "Remove",
+        recent: "Recent receipts", none: "No receipts yet", untitled: "Untitled receipt", signOut: "Sign out",
+        badPhoto: "This photo couldn't be opened.", badAmount: "Check the amount.", badDate: "Check the date.",
+        newPassword: "New password", save: "Save", passwordSaved: "Your password was changed.",
+        st: { submitted: "Sent", inReview: "In review", needsInfo: "Info needed", booked: "Booked" } },
+  ar: { title: "إرسال الإيصالات", signIn: "سجّل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", forgot: "نسيت كلمة المرور؟",
+        enterEmail: "اكتب بريدك الإلكتروني أولاً.", checkInbox: "تحقق من بريدك الإلكتروني.",
+        badLogin: "البريد الإلكتروني وكلمة المرور غير متطابقين.", confirmEmail: "اضغط على الرابط في بريدك لتأكيد حسابك.",
+        offline: "لا يوجد اتصال. حاول مرة أخرى.", error: "حدث خطأ. حاول مرة أخرى.",
+        staff: "هذه الصفحة للعملاء. يرجى استخدام تطبيق Tally.",
+        noCompany: "حسابك غير مرتبط بشركة. تواصل مع محاسبك.",
+        scan: "امسح إيصالًا", gallery: "اختر من المعرض", amount: "المبلغ", date: "التاريخ", shop: "المتجر (اختياري)",
+        note: "ملاحظة (اختيارية)", send: "أرسل", sending: "جارٍ الإرسال…", sent: "تم الإرسال", remove: "أزل",
+        recent: "الإيصالات الأخيرة", none: "لا توجد إيصالات بعد", untitled: "إيصال بلا عنوان", signOut: "سجّل الخروج",
+        badPhoto: "تعذّر فتح هذه الصورة.", badAmount: "تحقق من المبلغ.", badDate: "تحقق من التاريخ.",
+        newPassword: "كلمة مرور جديدة", save: "احفظ", passwordSaved: "تم تغيير كلمة المرور.",
+        st: { submitted: "مُرسل", inReview: "قيد المراجعة", needsInfo: "مطلوب معلومات", booked: "مسجّل" } },
+  ku: { title: "Fîşan bişîne", signIn: "Têkeve", email: "E-name", password: "Şîfre", forgot: "Te şîfre ji bîr kir?",
+        enterEmail: "Pêşî e-nameya xwe binivîse.", checkInbox: "E-nameya xwe kontrol bike.",
+        badLogin: "E-name û şîfre li hev nayên.", confirmEmail: "Ji bo pejirandina hesabê xwe li girêdana di e-nameyê de bitikîne.",
+        offline: "Girêdan tune. Dîsa biceribîne.", error: "Pirsgirêkek çêbû. Dîsa biceribîne.",
+        staff: "Ev rûpel ji bo xerîdaran e. Ji kerema xwe sepana Tally bi kar bîne.",
+        noCompany: "Hesabê te bi şirketekê ve ne girêdayî ye. Bi muhasebeciyê xwe re biaxive.",
+        scan: "Fîşê skan bike", gallery: "Ji galeriyê hilbijêre", amount: "Mîqdar", date: "Dîrok", shop: "Dikan (ne mecbûrî)",
+        note: "Not (ne mecbûrî)", send: "Bişîne", sending: "Tê şandin…", sent: "Hat şandin", remove: "Rake",
+        recent: "Fîşên dawî", none: "Hîn fîş tune", untitled: "Fîşa bênav", signOut: "Derkeve",
+        badPhoto: "Ev wêne venebû.", badAmount: "Mîqdarê kontrol bike.", badDate: "Dîrokê kontrol bike.",
+        newPassword: "Şîfreya nû", save: "Tomar bike", passwordSaved: "Şîfreya te hat guhertin.",
+        st: { submitted: "Hat şandin", inReview: "Tê kontrolkirin", needsInfo: "Agahî pêwîst e", booked: "Qeydkirî" } }
+};
+
+let lang = (() => {
+  const fromURL = new URLSearchParams(location.search).get("lang");
+  if (T[fromURL]) return fromURL;
+  try { const saved = localStorage.getItem("tally.lang"); if (T[saved]) return saved; } catch (e) {}
+  return "tr";
+})();
+let t = T[lang];
+
+const $ = id => document.getElementById(id);
+
+function applyLang() {
+  t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = "Tally · " + t.title;
+  $("lang").value = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  $("signOut").textContent = t.signOut;
+  if (state.notice) $("noticeText").textContent = t[state.notice];
+  if (state.receipts) renderList();
+}
+
+$("lang").addEventListener("change", e => {
+  lang = e.target.value;
+  try { localStorage.setItem("tally.lang", lang); } catch (err) {}
+  applyLang();
+});
+
+// ───────────── State and views ─────────────
+const state = { user: null, profile: null, firmId: null, notice: null, receipts: null, thumbs: {} };
+
+function show(view) {
+  for (const id of ["vLoading", "vSignIn", "vNewPassword", "vNotice", "vMain"]) $(id).classList.toggle("hidden", id !== view);
+  const green = view === "vLoading" || view === "vSignIn" || view === "vNewPassword";
+  document.body.classList.toggle("green", green);
+  $("brandIcon").classList.toggle("hidden", green);
+  $("signOut").classList.toggle("hidden", !(view === "vMain"));
+  if (green) $("brandName").textContent = "";
+}
+
+function friendly(error) {
+  const m = String((error && (error.message || error.error_description || error.error)) || error || "").toLowerCase();
+  if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed") || !navigator.onLine) return t.offline;
+  if (m.includes("invalid login") || m.includes("invalid credentials") || m.includes("invalid_grant")) return t.badLogin;
+  if (m.includes("not confirmed")) return t.confirmEmail;
+  return t.error;
+}
+
+// ───────────── Supabase ─────────────
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : null;
+
+let recovering = /type=recovery/.test(location.hash);
+
+async function start() {
+  applyLang();
+  if (!sb) { show("vSignIn"); $("signInMsg").textContent = t.offline; $("signInMsg").className = "msg error"; return; }
+  sb.auth.onAuthStateChange((event, session) => {
+    // Don't call Supabase inside this callback (supabase-js can deadlock); defer instead.
+    if (event === "PASSWORD_RECOVERY") { recovering = true; setTimeout(() => showNewPassword(session), 0); }
+    if (event === "SIGNED_OUT") setTimeout(() => { reset(); show("vSignIn"); }, 0);
+  });
+  const { data } = await sb.auth.getSession();
+  if (recovering && data.session) return showNewPassword(data.session);
+  if (data.session) return enter(data.session.user);
+  show("vSignIn");
+}
+
+function reset() {
+  state.user = state.profile = state.firmId = state.notice = state.receipts = null;
+  state.thumbs = {};
+  $("drafts").innerHTML = "";
+  $("list").innerHTML = "";
+}
+
+// Sign in
+$("signInForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("password").value;
+  const msg = $("signInMsg");
+  msg.className = "msg error"; msg.textContent = "";
+  if (!email || !password) { msg.textContent = t.badLogin; return; }
+  $("signInBtn").disabled = true;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    $("password").value = "";
+    await enter(data.user);
+  } catch (err) {
+    msg.textContent = friendly(err);
+  } finally {
+    $("signInBtn").disabled = false;
+  }
+});
+
+// Forgot password. The link comes back to this page, which then asks for a new password
+// (this page's URL must be in Supabase → Auth → URL Configuration → Redirect URLs; otherwise
+// Supabase falls back to the project's Site URL).
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const msg = $("signInMsg");
+  if (!email) { msg.className = "msg error"; msg.textContent = t.enterEmail; $("email").focus(); return; }
+  $("forgot").disabled = true;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+    msg.className = "msg"; msg.textContent = t.checkInbox;
+  } catch (err) {
+    msg.className = "msg error"; msg.textContent = friendly(err);
+  } finally {
+    $("forgot").disabled = false;
+  }
+});
+
+function showNewPassword(session) {
+  $("npEmail").value = (session && session.user && session.user.email) || "";
+  show("vNewPassword");
+}
+
+$("newPasswordForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("newPasswordMsg");
+  const password = $("newPassword").value;
+  msg.className = "msg error"; msg.textContent = "";
+  if (!password) return;
+  $("newPasswordBtn").disabled = true;
+  try {
+    const { data, error } = await sb.auth.updateUser({ password });
+    if (error) { msg.textContent = error.message || t.error; return; }
+    recovering = false;
+    history.replaceState(null, "", location.pathname + location.search);
+    msg.className = "msg"; msg.textContent = t.passwordSaved;
+    setTimeout(() => enter(data.user), 900);
+  } catch (err) {
+    msg.textContent = friendly(err);
+  } finally {
+    $("newPasswordBtn").disabled = false;
+  }
+});
+
+async function signOut() {
+  try { await sb.auth.signOut(); } catch (e) {}
+  reset();
+  show("vSignIn");
+}
+$("signOut").addEventListener("click", signOut);
+$("noticeSignOut").addEventListener("click", signOut);
+
+// After sign-in: only clients with a company may upload (receipt_insert policy in Backend/schema.sql).
+async function enter(user) {
+  show("vLoading");
+  state.user = user;
+  try {
+    const { data: profile, error } = await sb.from("profiles")
+      .select("id,name,role,firm_id,company_id").eq("id", user.id).maybeSingle();
+    if (error) throw error;
+    state.profile = profile;
+    if (profile && profile.role !== "client") return notice("staff");
+    if (!profile || !profile.company_id) return notice("noCompany");
+    // Like Store.submit: the company's firm, else the person's (the database sets it again anyway).
+    const { data: company } = await sb.from("client_companies").select("id,name,firm_id").eq("id", profile.company_id).maybeSingle();
+    state.firmId = (company && company.firm_id) || profile.firm_id || null;
+    $("brandName").textContent = (company && company.name) || "Tally";
+    show("vMain");
+    loadList();
+  } catch (err) {
+    show("vSignIn");
+    $("signInMsg").className = "msg error";
+    $("signInMsg").textContent = friendly(err);
+  }
+}
+
+function notice(key) {
+  state.notice = key;
+  $("noticeText").textContent = t[key];
+  show("vNotice");
+}
+
+// ───────────── Photos ─────────────
+// Same sizes as the app (Store.PreparedPhoto): photo 2200 px / JPEG 0.82, thumbnail 320 px / JPEG 0.7.
+const FULL_MAX = 2200, FULL_Q = 0.82, THUMB_MAX = 320, THUMB_Q = 0.7;
+
+async function decode(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+function resize(source, max, quality) {
+  const w = source.width || source.naturalWidth, h = source.height || source.naturalHeight;
+  const scale = Math.min(1, max / Math.max(w, h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(b => b ? resolve({ blob: b, canvas }) : reject(new Error("encode")), "image/jpeg", quality));
+}
+
+async function prepare(file) {
+  const src = await decode(file);
+  const full = await resize(src, FULL_MAX, FULL_Q);
+  if (src.close) src.close();
+  const thumb = await resize(full.canvas, THUMB_MAX, THUMB_Q);
+  return { full: full.blob, thumb: thumb.blob };
+}
+
+async function onFiles(input) {
+  const files = Array.from(input.files || []);
+  input.value = "";
+  $("mainMsg").textContent = "";
+  let first = null;
+  $("busy").classList.remove("hidden");
+  for (const file of files) {
+    try {
+      const photo = await prepare(file);
+      const card = addDraft(photo);
+      first = first || card;
+    } catch (e) {
+      $("mainMsg").textContent = t.badPhoto;
+    }
+  }
+  $("busy").classList.add("hidden");
+  if (first) {
+    first.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => first.querySelector(".f-amount").focus({ preventScroll: true }), 400);
+  }
+}
+$("camInput").addEventListener("change", e => onFiles(e.target));
+$("galInput").addEventListener("change", e => onFiles(e.target));
+
+// ───────────── Drafts ─────────────
+function localDay(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+// "1.234,56" / "1234,56" / "12,5" / "12.50" / "1,234.56" → number. null if it isn't a number.
+function parseAmount(raw) {
+  let s = String(raw || "").replace(/[\s ₺]|TL|TRY/gi, "");
+  if (s === "") return 0;
+  const lastComma = s.lastIndexOf(","), lastDot = s.lastIndexOf(".");
+  if (lastComma >= 0 && lastDot >= 0) {
+    const dec = lastComma > lastDot ? "," : ".";
+    s = s.split(dec === "," ? "." : ",").join("");
+    s = s.replace(",", ".");
+  } else if (lastComma >= 0) {
+    const parts = s.split(",");
+    s = parts.length > 2 ? parts.join("") : s.replace(",", ".");
+  } else if (lastDot >= 0) {
+    const parts = s.split(".");
+    // Turkish thousands: "12.500" or "1.250.000"
+    if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) s = parts.join("");
+  }
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  const n = Math.round(parseFloat(s) * 100) / 100;
+  return n >= 0 && n < 1e12 ? n : null;
+}
+
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+
+function addDraft(photo) {
+  const node = $("draftTpl").content.firstElementChild.cloneNode(true);
+  node.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  const draft = { id: uuid(), photo, node, sending: false };
+  const previewURL = URL.createObjectURL(photo.full);
+  node.querySelector(".preview").src = previewURL;
+  const date = node.querySelector(".f-date");
+  date.value = localDay(new Date());
+  // The app allows dates up to one day ahead.
+  date.max = localDay(new Date(Date.now() + 86400000));
+  node.querySelector(".f-send").addEventListener("click", () => send(draft));
+  node.querySelector(".f-remove").addEventListener("click", () => {
+    if (draft.sending) return;
+    URL.revokeObjectURL(previewURL);
+    node.remove();
+  });
+  draft.cleanup = () => URL.revokeObjectURL(previewURL);
+  $("drafts").prepend(node);
+  return node;
+}
+
+// The receipt's date: the chosen day at the current time of day (the app's date picker keeps the time).
+function receiptDate(dayString) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayString || "");
+  if (!m) return null;
+  const now = new Date();
+  const d = new Date(+m[1], +m[2] - 1, +m[3], now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+  if (isNaN(d) || d.getTime() > Date.now() + 86400000 || d.getFullYear() < 2000) return null;
+  return d;
+}
+
+async function send(draft) {
+  if (draft.sending) return;
+  const n = draft.node;
+  const err = n.querySelector(".err");
+  const showErr = text => { err.textContent = text; err.classList.remove("hidden"); };
+  err.classList.add("hidden");
+
+  const amount = parseAmount(n.querySelector(".f-amount").value);
+  if (amount === null) { showErr(t.badAmount); n.querySelector(".f-amount").focus(); return; }
+  const date = receiptDate(n.querySelector(".f-date").value);
+  if (!date) { showErr(t.badDate); return; }
+
+  draft.sending = true;
+  const btn = n.querySelector(".f-send");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>' + t.sending;
+  n.querySelectorAll("input").forEach(i => i.disabled = true);
+
+  try {
+    const p = state.profile;
+    const company = String(p.company_id).toLowerCase();
+    const id = draft.id.toLowerCase();
+    // Same paths as CloudSync.uploadPhotos: <company_id>/<receipt_id>.jpg and _thumb.jpg (lowercase).
+    const imagePath = company + "/" + id + ".jpg";
+    const thumbPath = company + "/" + id + "_thumb.jpg";
+    const store = sb.storage.from(BUCKET);
+    // upsert = the app's "x-upsert: true", so a retry after a dropped connection just overwrites.
+    let r = await store.upload(imagePath, draft.photo.full, { contentType: "image/jpeg", upsert: true });
+    if (r.error) throw r.error;
+    r = await store.upload(thumbPath, draft.photo.thumb, { contentType: "image/jpeg", upsert: true });
+    if (r.error) throw r.error;
+
+    // Same row as CloudSync.row(for:) for a new client receipt made by Store.submit
+    // (snake_case keys; nil optionals are left out, like Swift's JSONEncoder does).
+    const row = {
+      id: id,
+      company_id: company,
+      uploader_id: p.id,
+      merchant: n.querySelector(".f-shop").value.trim(),
+      amount: amount,
+      currency: "TRY",
+      date: date.toISOString(),
+      category: "other",
+      payment: "companyCard",
+      note: n.querySelector(".f-note").value.trim(),
+      status: "submitted",
+      items: [],
+      tax_number: "",
+      receipt_number: "",
+      ocr_text: "",
+      ai_reasons: "",
+      image_path: imagePath,
+      thumb_path: thumbPath,
+      created_at: new Date().toISOString()
+    };
+    if (state.firmId) row.firm_id = state.firmId;
+    // Like Supabase.insert(..., ignoreDuplicates: true): a repeated send of the same id is a no-op.
+    r = await sb.from("receipts").upsert(row, { ignoreDuplicates: true });
+    if (r.error) throw r.error;
+    // Store.submit also logs an "uploaded" event for the receipt's timeline.
+    await sb.from("receipt_events").upsert({
+      id: uuid(), receipt_id: id, company_id: company, author_id: p.id, kind: "uploaded", text: "",
+      created_at: new Date().toISOString()
+    }, { ignoreDuplicates: true });
+
+    const done = document.createElement("div");
+    done.className = "done";
+    done.innerHTML = '<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2F7A68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div></div>';
+    done.lastChild.textContent = t.sent;
+    n.appendChild(done);
+    loadList();
+    setTimeout(() => { draft.cleanup(); n.remove(); }, 2200);
+  } catch (e) {
+    draft.sending = false;
+    btn.disabled = false;
+    btn.textContent = t.send;
+    n.querySelectorAll("input").forEach(i => i.disabled = false);
+    showErr(friendly(e));
+    console.error(e);
+  }
+}
+
+// ───────────── Recent receipts ─────────────
+async function loadList() {
+  if (!state.profile || !state.profile.company_id) return;
+  const { data, error } = await sb.from("receipts")
+    .select("id,merchant,amount,currency,date,status,thumb_path,created_at")
+    .eq("company_id", state.profile.company_id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) { if (!state.receipts) { state.receipts = []; renderList(); } return; }
+  state.receipts = data || [];
+  renderList();
+  const missing = state.receipts.map(r => r.thumb_path).filter(p => p && !state.thumbs[p]);
+  if (missing.length) {
+    const { data: urls } = await sb.storage.from(BUCKET).createSignedUrls(missing, 3600);
+    (urls || []).forEach(u => { if (u.signedUrl && u.path) state.thumbs[u.path] = u.signedUrl; });
+    renderList();
+  }
+}
+
+function money(amount, currency) {
+  try {
+    return new Intl.NumberFormat("tr-TR", { style: "currency", currency: currency || "TRY" }).format(Number(amount) || 0);
+  } catch (e) {
+    return (Number(amount) || 0).toFixed(2).replace(".", ",") + " " + (currency || "");
+  }
+}
+
+function day(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const p = n => String(n).padStart(2, "0");
+  return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+}
+
+function renderList() {
+  const ul = $("list");
+  ul.innerHTML = "";
+  if (!state.receipts || !state.receipts.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = state.receipts ? t.none : "…";
+    li.style.display = "block";
+    ul.appendChild(li);
+    return;
+  }
+  for (const r of state.receipts) {
+    const li = document.createElement("li");
+    const img = document.createElement("img");
+    img.className = "thumb"; img.alt = ""; img.loading = "lazy";
+    if (r.thumb_path && state.thumbs[r.thumb_path]) img.src = state.thumbs[r.thumb_path];
+    const main = document.createElement("div");
+    main.className = "li-main";
+    const title = document.createElement("div");
+    title.className = "li-title";
+    title.dir = "auto";
+    title.textContent = r.merchant || t.untitled;
+    const sub = document.createElement("div");
+    sub.className = "li-sub";
+    sub.textContent = money(r.amount, r.currency) + " · " + day(r.date);
+    main.append(title, sub);
+    const pill = document.createElement("span");
+    const status = T.tr.st[r.status] ? r.status : "submitted";
+    pill.className = "pill st-" + status;
+    pill.textContent = t.st[status];
+    li.append(img, main, pill);
+    ul.appendChild(li);
+  }
+}
+
+// Coming back to the page (e.g. from the camera or another app): refresh the statuses.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && state.profile) loadList(); });
+
+start();
+</script>
+</body>
+</html>
