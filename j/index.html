@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tally · Davet / Invite</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Tally'ye davetlisiniz · You're invited to Tally">
+<meta property="og:description" content="Bağlanmak için dokunun. Tap to connect.">
+<meta property="og:image" content="https://semenovmarat.github.io/tally/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2F7A68">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" href="../icon.png">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #2F7A68; color: #fff; font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+       display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+main { width: 100%; max-width: 360px; }
+img.logo { width: 88px; height: 88px; border-radius: 20px; }
+h1 { font-size: 26px; margin: 18px 0 6px; }
+p.sub { margin: 0 0 28px; color: #D6ECE4; }
+.code { font: 600 30px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 3px; background: rgba(255,255,255,.12);
+        border-radius: 14px; padding: 16px; margin: 0 0 24px; user-select: all; cursor: pointer; }
+.code small { display: block; font: 13px -apple-system, sans-serif; letter-spacing: 0; color: #D6ECE4; margin-top: 8px; }
+a.btn { display: block; padding: 16px; border-radius: 16px; font-weight: 600; text-decoration: none; margin-bottom: 12px; }
+a.primary { background: #fff; color: #1F4F43; }
+a.secondary { background: rgba(255,255,255,.14); color: #fff; }
+.hidden { display: none; }
+p.note { font-size: 14px; color: #D6ECE4; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../icon.png" alt="">
+  <h1 id="title">Tally'ye davetlisiniz</h1>
+  <p class="sub" id="sub">Tally yüklüyse aşağıdaki düğmeye dokunun.</p>
+  <div class="code" id="code" title="">—<small id="copyHint">Kopyalamak için dokunun</small></div>
+  <a class="btn primary" id="open" href="#">Tally'de aç</a>
+  <a class="btn secondary hidden" id="get" href="#">Tally'yi yükle</a>
+  <p class="note" id="note">Tally yoksa önce yükleyin, sonra bu bağlantıyı tekrar açın ya da kodu girin.</p>
+</main>
+<script>
+// Set this to the TestFlight or App Store link once the app is published.
+const STORE_URL = "";
+
+const T = {
+  tr: { title: "Tally'ye davetlisiniz", sub: "Tally yüklüyse aşağıdaki düğmeye dokunun.", open: "Tally'de aç", get: "Tally'yi yükle",
+        copy: "Kopyalamak için dokunun", copied: "Kopyalandı", note: "Tally yoksa önce yükleyin, sonra bu bağlantıyı tekrar açın ya da kodu girin.",
+        bad: "Bu bağlantıda kod yok." },
+  en: { title: "You're invited to Tally", sub: "If you have Tally, tap the button below.", open: "Open in Tally", get: "Get Tally",
+        copy: "Tap to copy", copied: "Copied", note: "No Tally yet? Install it, then open this link again or enter the code.",
+        bad: "This link has no code." },
+  ar: { title: "أنت مدعو إلى Tally", sub: "إذا كان Tally مثبتاً، اضغط على الزر أدناه.", open: "افتح في Tally", get: "احصل على Tally",
+        copy: "اضغط للنسخ", copied: "تم النسخ", note: "ليس لديك Tally؟ ثبّته، ثم افتح هذا الرابط مرة أخرى أو أدخل الرمز.",
+        bad: "لا يحتوي هذا الرابط على رمز." },
+  ku: { title: "Hûn ji Tally re vexwendî ne", sub: "Heke Tally li ba we heye, li bişkoka jêrîn bitikînin.", open: "Di Tally de veke", get: "Tally daxe",
+        copy: "Ji bo kopîkirinê bitikînin", copied: "Hate kopîkirin", note: "Tally tune? Wê daxin, paşê vê girêdanê dîsa vekin an kodê binivîsin.",
+        bad: "Di vê girêdanê de kod tune." }
+};
+const langs = (navigator.languages || [navigator.language || "tr"]).map(l => l.slice(0, 2).toLowerCase());
+const lang = langs.find(l => T[l]) || "tr";
+const t = T[lang];
+document.documentElement.lang = lang;
+if (lang === "ar") document.documentElement.dir = "rtl";
+
+const raw = new URLSearchParams(location.search).get("c") || "";
+const key = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+const shown = key.length === 8 ? key.slice(0, 4) + "-" + key.slice(4) : key;
+const appURL = "tallyapp://join/" + key;
+
+const $ = id => document.getElementById(id);
+$("title").textContent = t.title;
+$("sub").textContent = key ? t.sub : t.bad;
+$("open").textContent = t.open;
+$("get").textContent = t.get;
+$("note").textContent = t.note;
+$("copyHint").textContent = t.copy;
+$("code").firstChild.textContent = shown || "—";
+
+if (key) {
+  $("open").href = appURL;
+  $("code").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(shown); $("copyHint").textContent = t.copied; } catch (e) {}
+  });
+  // Try the app straight away; if it isn't installed, the page simply stays.
+  setTimeout(() => { location.href = appURL; }, 250);
+} else {
+  $("open").classList.add("hidden");
+}
+if (STORE_URL) { $("get").href = STORE_URL; $("get").classList.remove("hidden"); }
+</script>
+</body>
+</html>
